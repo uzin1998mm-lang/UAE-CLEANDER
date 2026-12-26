@@ -20,6 +20,53 @@ def home():
 def run_flask():
     port = int(os.environ.get("PORT", 8080))
     app.run(host="0.0.0.0", port=port)
+def create_uae_6_tables():
+    img = Image.new("RGB", (900, 1150), "white")
+    draw = ImageDraw.Draw(img)
+    green = "#065324"
+
+    try:
+        font_bold = ImageFont.truetype("arialbd.ttf", 18)
+        font_reg = ImageFont.truetype("arial.ttf", 14)
+    except:
+        font_bold = font_reg = ImageFont.load_default()
+
+    def draw_grid(x, y, cols, rows, cell_w, cell_h):
+        for r in range(rows):
+            for c in range(cols):
+                x1, y1 = x + c * cell_w, y + r * cell_h
+                draw.rectangle([x1, y1, x1 + cell_w, y1 + cell_h], outline="black", width=1)
+
+    # အပေါ်တန်း ဇယား ၃ ခု
+    draw_grid(30, 30, 3, 22, 45, 20)
+    draw.rectangle([30, 470, 165, 495], fill=green, outline="black")
+    draw.text((65, 474), "UAE 2D", fill="white", font=font_bold)
+
+    draw_grid(195, 30, 3, 22, 45, 20)
+    draw.rectangle([195, 470, 330, 495], fill=green, outline="black")
+    draw.text((230, 474), "UAE 2D", fill="white", font=font_bold)
+
+    draw_grid(360, 30, 12, 22, 42, 22)
+    draw.text((575, 520), "UAE 2D", fill="black", font=font_bold)
+
+    # အောက်တန်း ဇယား ၃ ခု
+    bottom_tabs = [(40, "TIME"), (340, "11:30"), (640, "3:30")]
+    for bx, label in bottom_tabs:
+        by, w = 570, 210
+        draw.rectangle([bx, by, bx + w, by + 28], fill="white", outline="black")
+        draw.text((bx + 10, by + 5), "UAE 2D", fill="black", font=font_bold)
+        draw.rectangle([bx, by + 28, bx + w, by + 56], fill=green, outline="black")
+        draw.text((bx + 75, by + 33), label, fill="white", font=font_bold)
+        draw_grid(bx, by + 56, 3, 20, 70, 24)
+
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    buf.seek(0)
+    return buf
+
+async def show_6_tables(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    buf = create_uae_6_tables()
+    await update.message.reply_photo(photo=buf, caption="UAE 2D ဇယားကွက် ၆ ခု")
 
 def create_uae_2d_calendar(start_date_str="26.12.2026", first_row_nums=None):
     if first_row_nums is None:
@@ -142,5 +189,7 @@ if __name__ == "__main__":
     
     bot_app = ApplicationBuilder().token(BOT_TOKEN).build()
     bot_app.add_handler(CommandHandler("start", start))
+    bot_app.add_handler(CommandHandler("show", show_6_tables))
+
     bot_app.add_handler(CallbackQueryHandler(button_handler))
     bot_app.run_polling()
