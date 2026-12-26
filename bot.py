@@ -9,6 +9,7 @@ from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandle
 
 BOT_TOKEN = "9070526305:AAGcjWvQYLL6fiQUnMqeCCwwRcaX-EcUwD4"
 current_nums = ["39", "61", "90", "40", "28", "20"]
+custom_date = None
 
 app = Flask(__name__)
 
@@ -46,14 +47,14 @@ def get_small_fonts():
     for path in font_paths:
         if os.path.exists(path):
             return (
-                ImageFont.truetype(path, 15),
-                ImageFont.truetype(path, 14),
                 ImageFont.truetype(path, 16),
+                ImageFont.truetype(path, 14),
+                ImageFont.truetype(path, 17),
             )
     d = ImageFont.load_default()
     return d, d, d
 
-def create_img_1_calendar(start_date_str="26.12.2026", nums=None):
+def create_img_1_calendar(start_date_str=None, nums=None):
     if nums is None:
         nums = current_nums
     width, height = 1240, 1280
@@ -66,12 +67,15 @@ def create_img_1_calendar(start_date_str="26.12.2026", nums=None):
     font_title, font_sub, font_date, font_num = get_fonts()
     green, border_color = "#065324", "#444444"
 
-    curr_date = datetime.datetime.strptime(start_date_str, "%d.%m.%Y")
     dates = []
-    while len(dates) < 50:
-        if curr_date.weekday() != 4:
-            dates.append(curr_date.strftime("%d.%m.%Y"))
-        curr_date -= datetime.timedelta(days=1)
+    if start_date_str:
+        curr_date = datetime.datetime.strptime(start_date_str, "%d.%m.%Y")
+        while len(dates) < 50:
+            if curr_date.weekday() != 4:
+                dates.append(curr_date.strftime("%d.%m.%Y"))
+            curr_date -= datetime.timedelta(days=1)
+    else:
+        dates = [""] * 50
 
     tables = [
         {"x": margin_x, "dates": dates[:25], "is_left": True},
@@ -101,7 +105,7 @@ def create_img_1_calendar(start_date_str="26.12.2026", nums=None):
             for c in range(7):
                 cw = int(table_w * col_ratios[c]) if c < 6 else (tx + table_w) - cur_x
                 draw.rectangle([cur_x, ry, cur_x + cw, ry + row_h], outline=border_color, width=1)
-                if c == 0:
+                if c == 0 and tbl["dates"][r]:
                     draw.text((cur_x + cw // 2, ry + row_h // 2), tbl["dates"][r], fill="black", font=font_date, anchor="mm")
                 elif tbl["is_left"] and r == 0 and (c - 1) < len(nums):
                     draw.text((cur_x + cw // 2, ry + row_h // 2), nums[c - 1], fill="black", font=font_num, anchor="mm")
@@ -172,22 +176,25 @@ def create_img_3_six_time(nums=None):
         nums = current_nums
     digits = list("".join(nums))
     rows_data = [digits[0:4], digits[4:8], digits[8:12]]
-    width, height = 420, 620
-    margin, w = 15, 160
+    margin, w = 10, 180
+    cw, rh = w // 4, 28
+    block_counts = [3, 3, 3, 3, 3, 1]
+    total_grid_h = sum(r * rh for r in block_counts) + (len(block_counts) - 1) * 6
+    width = w + margin * 2
+    height = margin * 2 + 64 + total_grid_h
+
     img = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(img)
     f_title, f_sub, f_num = get_small_fonts()
     green = "#065324"
 
-    draw.rectangle([margin, margin, margin + w, margin + 28], fill="white", outline="black", width=1)
-    draw.text((margin + w // 2, margin + 14), "UAE 2D", fill=green, font=f_title, anchor="mm")
+    draw.rectangle([margin, margin, margin + w, margin + 30], fill="white", outline="black", width=2)
+    draw.text((margin + w // 2, margin + 15), "UAE 2D", fill=green, font=f_title, anchor="mm")
 
-    draw.rectangle([margin, margin + 28, margin + w, margin + 56], fill=green, outline="black", width=1)
-    draw.text((margin + w // 2, margin + 42), "6 TIME", fill="white", font=f_sub, anchor="mm")
+    draw.rectangle([margin, margin + 30, margin + w, margin + 60], fill=green, outline="black", width=2)
+    draw.text((margin + w // 2, margin + 45), "6 TIME", fill="white", font=f_sub, anchor="mm")
 
-    cur_y = margin + 58
-    cw, rh = w // 4, 26
-    block_counts = [3, 3, 3, 3, 3, 1]
+    cur_y = margin + 64
     for b_idx, r_count in enumerate(block_counts):
         block_top = cur_y
         for r in range(r_count):
@@ -199,7 +206,7 @@ def create_img_3_six_time(nums=None):
                 draw.rectangle([x1, y1, x2, y2], outline="black", width=1)
                 if b_idx == 0 and r < len(rows_data) and c < 4:
                     draw.text(((x1 + x2) // 2, (y1 + y2) // 2), rows_data[r][c], fill="black", font=f_num, anchor="mm")
-        draw.rectangle([margin, block_top, margin + w, block_top + r_count * rh], outline="black", width=1)
+        draw.rectangle([margin, block_top, margin + w, block_top + r_count * rh], outline="black", width=2)
         cur_y += r_count * rh + 6
 
     buf = io.BytesIO()
@@ -209,26 +216,29 @@ def create_img_3_six_time(nums=None):
 
 def create_img_pair(t1, t2, n1, n2):
     digits = list(n1 + n2)
-    width, height = 420, 620
-    margin, w = 15, 160
+    margin, w = 10, 180
+    cw, rh = w // 4, 28
+    rows = 20
+    width = w + margin * 2
+    height = margin * 2 + 60 + (rows * rh)
+
     img = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(img)
     f_title, f_sub, f_num = get_small_fonts()
     green = "#065324"
 
-    draw.rectangle([margin, margin, margin + w, margin + 28], fill="white", outline="black", width=1)
-    draw.text((margin + w // 2, margin + 14), "UAE 2D", fill=green, font=f_title, anchor="mm")
+    draw.rectangle([margin, margin, margin + w, margin + 30], fill="white", outline="black", width=2)
+    draw.text((margin + w // 2, margin + 15), "UAE 2D", fill=green, font=f_title, anchor="mm")
 
-    hy = margin + 28
-    draw.rectangle([margin, hy, margin + w // 2, hy + 28], fill=green, outline="white", width=1)
-    draw.text((margin + w // 4, hy + 14), t1, fill="white", font=f_sub, anchor="mm")
-    draw.rectangle([margin + w // 2, hy, margin + w, hy + 28], fill=green, outline="white", width=1)
-    draw.text((margin + (w * 3) // 4, hy + 14), t2, fill="white", font=f_sub, anchor="mm")
-    draw.rectangle([margin, hy, margin + w, hy + 28], outline="black", width=1)
+    hy = margin + 30
+    draw.rectangle([margin, hy, margin + w // 2, hy + 30], fill=green, outline="white", width=1)
+    draw.text((margin + w // 4, hy + 15), t1, fill="white", font=f_sub, anchor="mm")
+    draw.rectangle([margin + w // 2, hy, margin + w, hy + 30], fill=green, outline="white", width=1)
+    draw.text((margin + (w * 3) // 4, hy + 15), t2, fill="white", font=f_sub, anchor="mm")
+    draw.rectangle([margin, hy, margin + w, hy + 30], outline="black", width=2)
 
-    gy = hy + 28
-    cw, rh = w // 4, 26
-    for r in range(20):
+    gy = hy + 30
+    for r in range(rows):
         for c in range(4):
             x1 = margin + c * cw
             x2 = x1 + cw if c < 3 else margin + w
@@ -237,6 +247,7 @@ def create_img_pair(t1, t2, n1, n2):
             draw.rectangle([x1, y1, x2, y2], outline="black", width=1)
             if r == 0 and c < len(digits):
                 draw.text(((x1 + x2) // 2, (y1 + y2) // 2), digits[c], fill="black", font=f_num, anchor="mm")
+    draw.rectangle([margin, gy, margin + w, gy + rows * rh], outline="black", width=2)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -244,19 +255,36 @@ def create_img_pair(t1, t2, n1, n2):
     return buf
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    keyboard = [[InlineKeyboardButton("Auto Date", callback_data="auto_date")]]
+    keyboard = [[InlineKeyboardButton("Auto Date (ဒီနေ့ရက်စွဲထည့်မည်)", callback_data="auto_date")]]
     await update.message.reply_text(
-        "UAE 2D Bot\n/show - ဇယား ၆ ပုံထုတ်ရန်\n/set 39 61 90 40 28 20 - ဂဏန်းပြင်ရန်",
+        "UAE 2D Bot\n/show - ဇယား ၆ ပုံထုတ်ရန်\n/set 39 61 90 40 28 20 - ဂဏန်းပြင်ရန်\n/date 26.12.2026 - နေ့စွဲထည့်ရန်\n/date clear - နေ့စွဲပြန်ဖျက်ရန်",
         reply_markup=InlineKeyboardMarkup(keyboard)
     )
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    global custom_date
     query = update.callback_query
     await query.answer()
     if query.data == "auto_date":
-        today_str = datetime.datetime.now().strftime("%d.%m.%Y")
-        photo = create_img_1_calendar(start_date_str=today_str)
-        await query.message.reply_photo(photo=photo, caption=f"{today_str} ပြက္ခဒိန်")
+        custom_date = datetime.datetime.now().strftime("%d.%m.%Y")
+        photo = create_img_1_calendar(start_date_str=custom_date)
+        await query.message.reply_photo(photo=photo, caption=f"{custom_date} ပြက္ခဒိန်")
+
+async def set_date(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    global custom_date
+    if not context.args:
+        await update.message.reply_text("နေ့စွဲထည့်ရန်: /date 26.12.2026\nပြန်ဖျက်ရန်: /date clear")
+        return
+    if context.args[0].lower() == "clear":
+        custom_date = None
+        await update.message.reply_text("နေ့စွဲများ ဖျက်ပြီးပါပြီ။")
+        return
+    try:
+        datetime.datetime.strptime(context.args[0], "%d.%m.%Y")
+        custom_date = context.args[0]
+        await update.message.reply_text(f"နေ့စွဲထည့်ပြီး: {custom_date}")
+    except ValueError:
+        await update.message.reply_text("နေ့စွဲပုံစံ မှားနေပါသည်။ ဥပမာ: /date 26.12.2026")
 
 async def set_numbers(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global current_nums
@@ -267,10 +295,9 @@ async def set_numbers(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("ဂဏန်း ၆ ကွက် ရိုက်ထည့်ပါ။ ဥပမာ: /set 39 61 90 40 28 20")
 
 async def show_all_6(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    today_str = datetime.datetime.now().strftime("%d.%m.%Y")
     await update.message.reply_text("UAE 2D ဇယားပုံ ၆ ပုံ ထုတ်ပေးနေပါသည်...")
     photos = [
-        create_img_1_calendar(today_str, current_nums),
+        create_img_1_calendar(custom_date, current_nums),
         create_img_2_all_times(current_nums),
         create_img_3_six_time(current_nums),
         create_img_pair("9:30", "11:30", current_nums[0], current_nums[1]),
@@ -284,6 +311,7 @@ if __name__ == "__main__":
     threading.Thread(target=run_flask, daemon=True).start()
     bot_app = ApplicationBuilder().token(BOT_TOKEN).build()
     bot_app.add_handler(CommandHandler("start", start))
+    bot_app.add_handler(CommandHandler("date", set_date))
     bot_app.add_handler(CommandHandler("set", set_numbers))
     bot_app.add_handler(CommandHandler("show", show_all_6))
     bot_app.add_handler(CallbackQueryHandler(button_handler))
