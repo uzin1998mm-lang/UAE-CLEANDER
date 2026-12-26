@@ -123,7 +123,7 @@ def create_img_1_calendar(start_date_str=None, nums=None):
 def create_img_2_all_times(nums=None):
     if nums is None:
         nums = current_nums
-    digits = list("".join(nums))
+    digits = list("".join(nums)) if nums else []
     width, height = 840, 1260
     margin = 25
     w = width - margin * 2
@@ -170,7 +170,7 @@ def create_img_2_all_times(nums=None):
 def create_img_3_six_time(nums=None):
     if nums is None:
         nums = current_nums
-    digits = list("".join(nums))
+    digits = list("".join(nums)) if nums else []
     rows_data = [digits[0:4], digits[4:8], digits[8:12]]
     width, height = 450, 680
     margin = 15
@@ -199,7 +199,7 @@ def create_img_3_six_time(nums=None):
                 y1 = cur_y + r * cell
                 y2 = y1 + cell
                 draw.rectangle([x1, y1, x2, y2], outline="black", width=1)
-                if b_idx == 0 and r < len(rows_data) and c < 4:
+                if b_idx == 0 and r < len(rows_data) and c < len(rows_data[r]):
                     draw.text(((x1 + x2) // 2, (y1 + y2) // 2), rows_data[r][c], fill="black", font=f_num, anchor="mm")
         draw.rectangle([margin, block_top, margin + w, block_top + r_count * cell], outline="black", width=1)
         cur_y += r_count * cell + 6
@@ -210,7 +210,7 @@ def create_img_3_six_time(nums=None):
     return buf
 
 def create_img_pair(t1, t2, n1, n2):
-    digits = list(n1 + n2)
+    digits = list((n1 or "") + (n2 or ""))
     width, height = 450, 720
     margin = 15
     cell = 32
@@ -256,6 +256,54 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def set_date(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global custom_date
+    if not context.args:
+        await update.message.reply_text("နေ့စွဲထည့်ရန်: /date 26.12.2026")
+        return
+    try:
+        datetime.datetime.strptime(context.args[0], "%d.%m.%Y")
+        custom_date = context.args[0]
+        await update.message.reply_text(f"သတ်မှတ်ပြီးပါပြီ ({custom_date})")
+    except ValueError:
+        await update.message.reply_text("နေ့စွဲပုံစံ မှားနေပါသည်။ ဥပမာ: /date 26.12.2026")
+
+async def clear_all(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    global custom_date, current_nums
+    custom_date = None
+    current_nums = []
+    await update.message.reply_text("နေ့စွဲနှင့် ဂဏန်းများ ရှင်းလင်းပြီးပါပြီ။")
+
+async def handle_text_numbers(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    global current_nums
+    text = update.message.text.strip().replace(" ", "")
+    if text.isdigit() and len(text) == 12:
+        current_nums = [text[i:i+2] for i in range(0, 12, 2)]
+        await update.message.reply_text(f"ဂဏန်းများ ထည့်သွင်းပြီးပါပြီ ({', '.join(current_nums)})")
+
+async def show_all_6(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    n = current_nums if len(current_nums) == 6 else ["", "", "", "", "", ""]
+    photos = [
+        create_img_1_calendar(custom_date, n),
+        create_img_2_all_times(n),
+        create_img_3_six_time(n),
+        create_img_pair("9:30", "11:30", n[0], n[1]),
+        create_img_pair("1:30", "3:30", n[2], n[3]),
+        create_img_pair("5:30", "7:30", n[4], n[5]),
+    ]
+    media_group = [
+        InputMediaPhoto(media=p, caption="UAE 2D ဇယား ၆ ခု" if i == 0 else None)
+        for i, p in enumerate(photos)
+    ]
+    await update.message.reply_media_group(media=media_group)
+
+if __name__ == "__main__":
+    threading.Thread(target=run_flask, daemon=True).start()
+    bot_app = ApplicationBuilder().token(BOT_TOKEN).build()
+    bot_app.add_handler(CommandHandler("start", start))
+    bot_app.add_handler(CommandHandler("date", set_date))
+    bot_app.add_handler(CommandHandler("clear", clear_all))
+    bot_app.add_handler(CommandHandler("show", show_all_6))
+    bot_app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text_numbers))
+    bot_app.run_polling()
     if not context.args:
         await update.message.reply_text("နေ့စွဲထည့်ရန်: /date 26.12.2026")
         return
