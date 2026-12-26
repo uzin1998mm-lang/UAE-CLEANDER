@@ -31,8 +31,8 @@ def get_fonts():
         if os.path.exists(path):
             return (
                 ImageFont.truetype(path, 28),
-                ImageFont.truetype(path, 22),
-                ImageFont.truetype(path, 18),
+                ImageFont.truetype(path, 20),
+                ImageFont.truetype(path, 16),
                 ImageFont.truetype(path, 25),
             )
     d = ImageFont.load_default()
@@ -57,7 +57,7 @@ def get_small_fonts():
 def create_img_1_calendar(start_date_str=None, nums=None):
     if nums is None:
         nums = current_nums
-    width, height = 1240, 1280
+    width, height = 1280, 1280
     margin_x, margin_y, gap = 25, 25, 55
     table_w = (width - (margin_x * 2) - gap) // 2
     header_h, subheader_h, row_h, num_rows, footer_h = 54, 44, 44, 25, 48
@@ -81,7 +81,7 @@ def create_img_1_calendar(start_date_str=None, nums=None):
         {"x": margin_x, "dates": dates[:25], "is_left": True},
         {"x": margin_x + table_w + gap, "dates": dates[25:], "is_left": False},
     ]
-    col_ratios = [0.28, 0.12, 0.12, 0.12, 0.12, 0.12, 0.12]
+    col_ratios = [0.34, 0.11, 0.11, 0.11, 0.11, 0.11, 0.11]
     headers = ["DATE / TIME", "9:30", "11:30", "1:30", "3:30", "5:30", "7:30"]
 
     for tbl in tables:
@@ -124,6 +124,7 @@ def create_img_1_calendar(start_date_str=None, nums=None):
     img.save(buf, format="PNG")
     buf.seek(0)
     return buf
+    
 def create_img_2_all_times(nums=None):
     if nums is None:
         nums = current_nums
