@@ -21,7 +21,7 @@ def run_flask():
     port = int(os.environ.get("PORT", 8080))
     app.run(host="0.0.0.0", port=port)
 
-def get_fonts():
+def load_font(size):
     font_paths = [
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
@@ -29,35 +29,19 @@ def get_fonts():
     ]
     for path in font_paths:
         if os.path.exists(path):
-            return (
-                ImageFont.truetype(path, 28),
-                ImageFont.truetype(path, 20),
-                ImageFont.truetype(path, 16),
-                ImageFont.truetype(path, 25),
-            )
-    d = ImageFont.load_default()
-    return d, d, d, d
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default()
+
+def get_fonts():
+    return load_font(28), load_font(20), load_font(15), load_font(24)
 
 def get_small_fonts():
-    font_paths = [
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-        "arialbd.ttf"
-    ]
-    for path in font_paths:
-        if os.path.exists(path):
-            return (
-                ImageFont.truetype(path, 15),
-                ImageFont.truetype(path, 13),
-                ImageFont.truetype(path, 17),
-            )
-    d = ImageFont.load_default()
-    return d, d, d
+    return load_font(15), load_font(13), load_font(17)
 
 def create_img_1_calendar(start_date_str=None, nums=None):
     if nums is None:
         nums = current_nums
-    width, height = 1280, 1280
+    width, height = 1320, 1280
     margin_x, margin_y, gap = 25, 25, 55
     table_w = (width - (margin_x * 2) - gap) // 2
     header_h, subheader_h, row_h, num_rows, footer_h = 54, 44, 44, 25, 48
@@ -83,6 +67,13 @@ def create_img_1_calendar(start_date_str=None, nums=None):
     ]
     col_ratios = [0.34, 0.11, 0.11, 0.11, 0.11, 0.11, 0.11]
     headers = ["DATE / TIME", "9:30", "11:30", "1:30", "3:30", "5:30", "7:30"]
+
+    date_col_w = int(table_w * col_ratios[0])
+    d_size = 18
+    font_date = load_font(d_size)
+    while d_size > 10 and draw.textlength("26.12.2026", font=font_date) > (date_col_w - 14):
+        d_size -= 1
+        font_date = load_font(d_size)
 
     for tbl in tables:
         tx, ty = tbl["x"], margin_y
@@ -124,6 +115,10 @@ def create_img_1_calendar(start_date_str=None, nums=None):
     img.save(buf, format="PNG")
     buf.seek(0)
     return buf
+
+
+
+
     
 def create_img_2_all_times(nums=None):
     if nums is None:
