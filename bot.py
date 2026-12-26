@@ -38,7 +38,7 @@ def get_fonts():
 def get_small_fonts():
     return load_font(15), load_font(13), load_font(17)
 
-def create_img_1_calendar(start_date_str=None, nums=None):
+def create_img_1_calendar(single_date=None, nums=None):
     if nums is None:
         nums = current_nums
     width, height = 1320, 1280
@@ -48,22 +48,12 @@ def create_img_1_calendar(start_date_str=None, nums=None):
 
     img = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(img)
-    font_title, font_sub, font_date, font_num = get_fonts()
+    font_title, font_sub, _, font_num = get_fonts()
     green, border_color = "#065324", "#444444"
 
-    dates = []
-    if start_date_str:
-        curr_date = datetime.datetime.strptime(start_date_str, "%d.%m.%Y")
-        while len(dates) < 50:
-            if curr_date.weekday() != 4:
-                dates.append(curr_date.strftime("%d.%m.%Y"))
-            curr_date -= datetime.timedelta(days=1)
-    else:
-        dates = [""] * 50
-
     tables = [
-        {"x": margin_x, "dates": dates[:25], "is_left": True},
-        {"x": margin_x + table_w + gap, "dates": dates[25:], "is_left": False},
+        {"x": margin_x, "is_left": True},
+        {"x": margin_x + table_w + gap, "is_left": False},
     ]
     col_ratios = [0.34, 0.11, 0.11, 0.11, 0.11, 0.11, 0.11]
     headers = ["DATE / TIME", "9:30", "11:30", "1:30", "3:30", "5:30", "7:30"]
@@ -96,10 +86,11 @@ def create_img_1_calendar(start_date_str=None, nums=None):
             for c in range(7):
                 cw = int(table_w * col_ratios[c]) if c < 6 else (tx + table_w) - cur_x
                 draw.rectangle([cur_x, ry, cur_x + cw, ry + row_h], outline=border_color, width=1)
-                if c == 0 and tbl["dates"][r]:
-                    draw.text((cur_x + cw // 2, ry + row_h // 2), tbl["dates"][r], fill="black", font=font_date, anchor="mm")
-                elif tbl["is_left"] and r == 0 and (c - 1) < len(nums):
-                    draw.text((cur_x + cw // 2, ry + row_h // 2), nums[c - 1], fill="black", font=font_num, anchor="mm")
+                if tbl["is_left"] and r == 0:
+                    if c == 0 and single_date:
+                        draw.text((cur_x + cw // 2, ry + row_h // 2), single_date, fill="black", font=font_date, anchor="mm")
+                    elif c > 0 and (c - 1) < len(nums):
+                        draw.text((cur_x + cw // 2, ry + row_h // 2), nums[c - 1], fill="black", font=font_num, anchor="mm")
                 cur_x += cw
 
         foot_y = grid_y + (num_rows * row_h)
@@ -115,7 +106,6 @@ def create_img_1_calendar(start_date_str=None, nums=None):
     img.save(buf, format="PNG")
     buf.seek(0)
     return buf
-    
 def create_img_2_all_times(nums=None):
     if nums is None:
         nums = current_nums
@@ -295,3 +285,4 @@ if __name__ == "__main__":
     bot_app.add_handler(CommandHandler("show", show_all_6))
     bot_app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text_numbers))
     bot_app.run_polling()
+
