@@ -37,6 +37,22 @@ def get_fonts():
     d = ImageFont.load_default()
     return d, d, d, d
 
+def get_small_fonts():
+    font_paths = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+        "arialbd.ttf"
+    ]
+    for path in font_paths:
+        if os.path.exists(path):
+            return (
+                ImageFont.truetype(path, 15),
+                ImageFont.truetype(path, 14),
+                ImageFont.truetype(path, 16),
+            )
+    d = ImageFont.load_default()
+    return d, d, d
+
 def create_img_1_calendar(start_date_str="26.12.2026", nums=None):
     if nums is None:
         nums = current_nums
@@ -156,21 +172,21 @@ def create_img_3_six_time(nums=None):
         nums = current_nums
     digits = list("".join(nums))
     rows_data = [digits[0:4], digits[4:8], digits[8:12]]
-    width, height = 460, 1020
-    margin, w = 25, 280
+    width, height = 420, 620
+    margin, w = 15, 160
     img = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(img)
-    _, font_sub, _, font_num = get_fonts()
+    f_title, f_sub, f_num = get_small_fonts()
     green = "#065324"
 
-    draw.rectangle([margin, margin, margin + w, margin + 44], fill="white", outline="black", width=2)
-    draw.text((margin + w // 2, margin + 22), "UAE 2D", fill=green, font=font_sub, anchor="mm")
+    draw.rectangle([margin, margin, margin + w, margin + 28], fill="white", outline="black", width=1)
+    draw.text((margin + w // 2, margin + 14), "UAE 2D", fill=green, font=f_title, anchor="mm")
 
-    draw.rectangle([margin, margin + 44, margin + w, margin + 88], fill=green, outline="black", width=2)
-    draw.text((margin + w // 2, margin + 66), "6 TIME", fill="white", font=font_sub, anchor="mm")
+    draw.rectangle([margin, margin + 28, margin + w, margin + 56], fill=green, outline="black", width=1)
+    draw.text((margin + w // 2, margin + 42), "6 TIME", fill="white", font=f_sub, anchor="mm")
 
-    cur_y = margin + 92
-    cw, rh = w // 4, 42
+    cur_y = margin + 58
+    cw, rh = w // 4, 26
     block_counts = [3, 3, 3, 3, 3, 1]
     for b_idx, r_count in enumerate(block_counts):
         block_top = cur_y
@@ -182,9 +198,9 @@ def create_img_3_six_time(nums=None):
                 y2 = y1 + rh
                 draw.rectangle([x1, y1, x2, y2], outline="black", width=1)
                 if b_idx == 0 and r < len(rows_data) and c < 4:
-                    draw.text(((x1 + x2) // 2, (y1 + y2) // 2), rows_data[r][c], fill="black", font=font_num, anchor="mm")
-        draw.rectangle([margin, block_top, margin + w, block_top + r_count * rh], outline="black", width=2)
-        cur_y += r_count * rh + 12
+                    draw.text(((x1 + x2) // 2, (y1 + y2) // 2), rows_data[r][c], fill="black", font=f_num, anchor="mm")
+        draw.rectangle([margin, block_top, margin + w, block_top + r_count * rh], outline="black", width=1)
+        cur_y += r_count * rh + 6
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -193,25 +209,25 @@ def create_img_3_six_time(nums=None):
 
 def create_img_pair(t1, t2, n1, n2):
     digits = list(n1 + n2)
-    width, height = 460, 1020
-    margin, w = 25, 280
+    width, height = 420, 620
+    margin, w = 15, 160
     img = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(img)
-    _, font_sub, _, font_num = get_fonts()
+    f_title, f_sub, f_num = get_small_fonts()
     green = "#065324"
 
-    draw.rectangle([margin, margin, margin + w, margin + 44], fill="white", outline="black", width=2)
-    draw.text((margin + w // 2, margin + 22), "UAE 2D", fill=green, font=font_sub, anchor="mm")
+    draw.rectangle([margin, margin, margin + w, margin + 28], fill="white", outline="black", width=1)
+    draw.text((margin + w // 2, margin + 14), "UAE 2D", fill=green, font=f_title, anchor="mm")
 
-    hy = margin + 44
-    draw.rectangle([margin, hy, margin + w // 2, hy + 44], fill=green, outline="white", width=1)
-    draw.text((margin + w // 4, hy + 22), t1, fill="white", font=font_sub, anchor="mm")
-    draw.rectangle([margin + w // 2, hy, margin + w, hy + 44], fill=green, outline="white", width=1)
-    draw.text((margin + (w * 3) // 4, hy + 22), t2, fill="white", font=font_sub, anchor="mm")
-    draw.rectangle([margin, hy, margin + w, hy + 44], outline="black", width=2)
+    hy = margin + 28
+    draw.rectangle([margin, hy, margin + w // 2, hy + 28], fill=green, outline="white", width=1)
+    draw.text((margin + w // 4, hy + 14), t1, fill="white", font=f_sub, anchor="mm")
+    draw.rectangle([margin + w // 2, hy, margin + w, hy + 28], fill=green, outline="white", width=1)
+    draw.text((margin + (w * 3) // 4, hy + 14), t2, fill="white", font=f_sub, anchor="mm")
+    draw.rectangle([margin, hy, margin + w, hy + 28], outline="black", width=1)
 
-    gy = hy + 44
-    cw, rh = w // 4, 42
+    gy = hy + 28
+    cw, rh = w // 4, 26
     for r in range(20):
         for c in range(4):
             x1 = margin + c * cw
@@ -220,8 +236,7 @@ def create_img_pair(t1, t2, n1, n2):
             y2 = y1 + rh
             draw.rectangle([x1, y1, x2, y2], outline="black", width=1)
             if r == 0 and c < len(digits):
-                draw.text(((x1 + x2) // 2, (y1 + y2) // 2), digits[c], fill="black", font=font_num, anchor="mm")
-    draw.rectangle([margin, gy, margin + w, gy + 20 * rh], outline="black", width=2)
+                draw.text(((x1 + x2) // 2, (y1 + y2) // 2), digits[c], fill="black", font=f_num, anchor="mm")
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
