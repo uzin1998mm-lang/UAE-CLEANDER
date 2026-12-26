@@ -4,8 +4,8 @@ import threading
 import datetime
 from flask import Flask
 from PIL import Image, ImageDraw, ImageFont
-from telegram import Update
-from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
+from telegram import Update, InputMediaPhoto
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 
 BOT_TOKEN = "9070526305:AAGcjWvQYLL6fiQUnMqeCCwwRcaX-EcUwD4"
 current_nums = ["39", "61", "90", "40", "28", "20"]
@@ -49,7 +49,7 @@ def get_small_fonts():
             return (
                 ImageFont.truetype(path, 15),
                 ImageFont.truetype(path, 13),
-                ImageFont.truetype(path, 15),
+                ImageFont.truetype(path, 17),
             )
     d = ImageFont.load_default()
     return d, d, d
@@ -176,36 +176,37 @@ def create_img_3_six_time(nums=None):
         nums = current_nums
     digits = list("".join(nums))
     rows_data = [digits[0:4], digits[4:8], digits[8:12]]
-    width, height = 430, 560
-    margin, w = 15, 160
-    cw, rh = w // 4, 24
+    width, height = 450, 680
+    margin = 15
+    cell = 32
+    w = cell * 4
 
     img = Image.new("RGB", (width, height), "white")
     draw = ImageDraw.Draw(img)
     f_title, f_sub, f_num = get_small_fonts()
     green = "#065324"
 
-    draw.rectangle([margin, margin, margin + w, margin + 26], fill="white", outline="black", width=1)
-    draw.text((margin + w // 2, margin + 13), "UAE 2D", fill=green, font=f_title, anchor="mm")
+    draw.rectangle([margin, margin, margin + w, margin + 28], fill="white", outline="black", width=1)
+    draw.text((margin + w // 2, margin + 14), "UAE 2D", fill=green, font=f_title, anchor="mm")
 
-    draw.rectangle([margin, margin + 26, margin + w, margin + 52], fill=green, outline="black", width=1)
-    draw.text((margin + w // 2, margin + 39), "6 TIME", fill="white", font=f_sub, anchor="mm")
+    draw.rectangle([margin, margin + 28, margin + w, margin + 56], fill=green, outline="black", width=1)
+    draw.text((margin + w // 2, margin + 42), "6 TIME", fill="white", font=f_sub, anchor="mm")
 
-    cur_y = margin + 55
+    cur_y = margin + 60
     block_counts = [3, 3, 3, 3, 3, 1]
     for b_idx, r_count in enumerate(block_counts):
         block_top = cur_y
         for r in range(r_count):
             for c in range(4):
-                x1 = margin + c * cw
-                x2 = x1 + cw if c < 3 else margin + w
-                y1 = cur_y + r * rh
-                y2 = y1 + rh
+                x1 = margin + c * cell
+                x2 = x1 + cell
+                y1 = cur_y + r * cell
+                y2 = y1 + cell
                 draw.rectangle([x1, y1, x2, y2], outline="black", width=1)
                 if b_idx == 0 and r < len(rows_data) and c < 4:
                     draw.text(((x1 + x2) // 2, (y1 + y2) // 2), rows_data[r][c], fill="black", font=f_num, anchor="mm")
-        draw.rectangle([margin, block_top, margin + w, block_top + r_count * rh], outline="black", width=1)
-        cur_y += r_count * rh + 5
+        draw.rectangle([margin, block_top, margin + w, block_top + r_count * cell], outline="black", width=1)
+        cur_y += r_count * cell + 6
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -214,9 +215,10 @@ def create_img_3_six_time(nums=None):
 
 def create_img_pair(t1, t2, n1, n2):
     digits = list(n1 + n2)
-    width, height = 430, 560
-    margin, w = 15, 160
-    cw, rh = w // 4, 24
+    width, height = 450, 720
+    margin = 15
+    cell = 32
+    w = cell * 4
     rows = 20
 
     img = Image.new("RGB", (width, height), "white")
@@ -224,27 +226,27 @@ def create_img_pair(t1, t2, n1, n2):
     f_title, f_sub, f_num = get_small_fonts()
     green = "#065324"
 
-    draw.rectangle([margin, margin, margin + w, margin + 26], fill="white", outline="black", width=1)
-    draw.text((margin + w // 2, margin + 13), "UAE 2D", fill=green, font=f_title, anchor="mm")
+    draw.rectangle([margin, margin, margin + w, margin + 28], fill="white", outline="black", width=1)
+    draw.text((margin + w // 2, margin + 14), "UAE 2D", fill=green, font=f_title, anchor="mm")
 
-    hy = margin + 26
-    draw.rectangle([margin, hy, margin + w // 2, hy + 26], fill=green, outline="white", width=1)
-    draw.text((margin + w // 4, hy + 13), t1, fill="white", font=f_sub, anchor="mm")
-    draw.rectangle([margin + w // 2, hy, margin + w, hy + 26], fill=green, outline="white", width=1)
-    draw.text((margin + (w * 3) // 4, hy + 13), t2, fill="white", font=f_sub, anchor="mm")
-    draw.rectangle([margin, hy, margin + w, hy + 26], outline="black", width=1)
+    hy = margin + 28
+    draw.rectangle([margin, hy, margin + w // 2, hy + 28], fill=green, outline="white", width=1)
+    draw.text((margin + w // 4, hy + 14), t1, fill="white", font=f_sub, anchor="mm")
+    draw.rectangle([margin + w // 2, hy, margin + w, hy + 28], fill=green, outline="white", width=1)
+    draw.text((margin + (w * 3) // 4, hy + 14), t2, fill="white", font=f_sub, anchor="mm")
+    draw.rectangle([margin, hy, margin + w, hy + 28], outline="black", width=1)
 
-    gy = hy + 26
+    gy = hy + 28
     for r in range(rows):
         for c in range(4):
-            x1 = margin + c * cw
-            x2 = x1 + cw if c < 3 else margin + w
-            y1 = gy + r * rh
-            y2 = y1 + rh
+            x1 = margin + c * cell
+            x2 = x1 + cell
+            y1 = gy + r * cell
+            y2 = y1 + cell
             draw.rectangle([x1, y1, x2, y2], outline="black", width=1)
             if r == 0 and c < len(digits):
                 draw.text(((x1 + x2) // 2, (y1 + y2) // 2), digits[c], fill="black", font=f_num, anchor="mm")
-    draw.rectangle([margin, gy, margin + w, gy + rows * rh], outline="black", width=1)
+    draw.rectangle([margin, gy, margin + w, gy + rows * cell], outline="black", width=1)
 
     buf = io.BytesIO()
     img.save(buf, format="PNG")
@@ -253,17 +255,13 @@ def create_img_pair(t1, t2, n1, n2):
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "UAE 2D Bot\n/show - ဇယား ၆ ပုံထုတ်ရန်\n/date 26.12.2026 - နေ့စွဲသတ်မှတ်ရန်\n/date clear - နေ့စွဲပြန်ဖျက်ရန်\n/set 39 61 90 40 28 20 - ဂဏန်းပြင်ရန်"
+        "UAE 2D Bot\n• နေ့စွဲထည့်ရန်: /date 26.12.2026\n• ဂဏန်းထည့်ရန်: 396190402820 (တိုက်ရိုက်ရိုက်ပို့ပါ)\n• ပုံ ၆ ပုံထုတ်ရန်: /show\n• ပြန်ဖျက်ရန်: /clear"
     )
 
 async def set_date(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global custom_date
     if not context.args:
         await update.message.reply_text("နေ့စွဲထည့်ရန်: /date 26.12.2026")
-        return
-    if context.args[0].lower() == "clear":
-        custom_date = None
-        await update.message.reply_text("နေ့စွဲ ဖျက်ပြီးပါပြီ။")
         return
     try:
         datetime.datetime.strptime(context.args[0], "%d.%m.%Y")
@@ -272,32 +270,40 @@ async def set_date(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except ValueError:
         await update.message.reply_text("နေ့စွဲပုံစံ မှားနေပါသည်။ ဥပမာ: /date 26.12.2026")
 
-async def set_numbers(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def clear_all(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    global custom_date, current_nums
+    custom_date = None
+    current_nums = []
+    await update.message.reply_text("နေ့စွဲနှင့် ဂဏန်းများ ရှင်းလင်းပြီးပါပြီ။")
+
+async def handle_text_numbers(update: Update, context: ContextTypes.DEFAULT_TYPE):
     global current_nums
-    if len(context.args) == 6:
-        current_nums = context.args
-        await update.message.reply_text(f"ဂဏန်းအသစ်ပြောင်းပြီး: {', '.join(current_nums)}")
-        return
-    await update.message.reply_text("ဂဏန်း ၆ ကွက် ရိုက်ထည့်ပါ။ ဥပမာ: /set 39 61 90 40 28 20")
+    text = update.message.text.strip().replace(" ", "")
+    if text.isdigit() and len(text) == 12:
+        current_nums = [text[i:i+2] for i in range(0, 12, 2)]
+        await update.message.reply_text(f"ဂဏန်းများ ထည့်သွင်းပြီးပါပြီ ({', '.join(current_nums)})")
 
 async def show_all_6(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("UAE 2D ဇယားပုံ ၆ ပုံ ထုတ်ပေးနေပါသည်...")
     photos = [
         create_img_1_calendar(custom_date, current_nums),
         create_img_2_all_times(current_nums),
         create_img_3_six_time(current_nums),
-        create_img_pair("9:30", "11:30", current_nums[0], current_nums[1]),
-        create_img_pair("1:30", "3:30", current_nums[2], current_nums[3]),
-        create_img_pair("5:30", "7:30", current_nums[4], current_nums[5]),
+        create_img_pair("9:30", "11:30", current_nums[0] if len(current_nums) > 0 else "", current_nums[1] if len(current_nums) > 1 else ""),
+        create_img_pair("1:30", "3:30", current_nums[2] if len(current_nums) > 2 else "", current_nums[3] if len(current_nums) > 3 else ""),
+        create_img_pair("5:30", "7:30", current_nums[4] if len(current_nums) > 4 else "", current_nums[5] if len(current_nums) > 5 else ""),
     ]
-    for idx, p in enumerate(photos, start=1):
-        await update.message.reply_photo(photo=p, caption=f"UAE 2D ({idx}/6)")
+    media_group = [
+        InputMediaPhoto(media=p, caption="UAE 2D ဇယား ၆ ခု" if i == 0 else None)
+        for i, p in enumerate(photos)
+    ]
+    await update.message.reply_media_group(media=media_group)
 
 if __name__ == "__main__":
     threading.Thread(target=run_flask, daemon=True).start()
     bot_app = ApplicationBuilder().token(BOT_TOKEN).build()
     bot_app.add_handler(CommandHandler("start", start))
     bot_app.add_handler(CommandHandler("date", set_date))
-    bot_app.add_handler(CommandHandler("set", set_numbers))
+    bot_app.add_handler(CommandHandler("clear", clear_all))
     bot_app.add_handler(CommandHandler("show", show_all_6))
+    bot_app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text_numbers))
     bot_app.run_polling()
