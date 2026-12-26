@@ -81,7 +81,7 @@ def draw_uae_cal(data):
     rot = txt_img.rotate(270, expand=True)
     img.paste(rot, (450 - rot.width//2, 695 - rot.height//2), rot)
     return to_buf(img)
-  def draw_uae_big(data):
+def draw_uae_big(data):
     cw, rh = 55, 44
     W, H = 12*cw + 60, 21*rh + 150
     img = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(img); ft, fn = font(28), font(24)
