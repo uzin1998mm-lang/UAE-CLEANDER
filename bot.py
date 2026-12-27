@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 from telegram import Update, InputMediaPhoto
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 
-BOT_TOKEN = "9070526305:AAGcjwvQYLL6fiQUnWqeCCwwRcaX-ECUwD4"
+BOT_TOKEN = "9070526305:AAEkjP5n2MxKJ6mp80IcSRYs3qYDFRhzQGI"
 GH_TOKEN = os.environ.get("GH_TOKEN", "")
 GH_REPO = os.environ.get("GH_REPO", "uzin1998mm-lang/UAE-CLEANDER")
 DATA_FILE = "uae_cal_data.json"
