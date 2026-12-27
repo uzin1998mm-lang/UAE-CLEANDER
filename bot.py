@@ -159,26 +159,27 @@ def create_img_1_calendar(rows):
     img.paste(rot, (width // 2 - rot.width // 2, height // 2 - rot.height // 2), rot)
     return to_buf(img)
 def create_small_pair(cols, idxs, rows):
+def create_small_pair(cols, idxs, rows):
     n_rows = max(17, len(rows))
-    cw, rh = 75, 58
+    cw, rh = 52, 48
     tw = len(cols) * 2 * cw
-    W, H = tw + 160, n_rows * rh + 130
+    W, H = 620, n_rows * rh + 130
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
-    ft, fh, fn = load_font(26), load_font(22), load_font(30)
+    ft, fh, fn = load_font(22), load_font(18), load_font(24)
     x0, y0 = 20, 20
-    d.rectangle([x0, y0, x0 + tw, y0 + 48], fill="white", outline="black", width=2)
-    d.text((x0 + tw // 2, y0 + 24), "UAE 2D", fill="#065324", font=ft, anchor="mm")
+    d.rectangle([x0, y0, x0 + tw, y0 + 44], fill="white", outline="#333333", width=1)
+    d.text((x0 + tw // 2, y0 + 22), "UAE 2D", fill="#065324", font=ft, anchor="mm")
     for i, h in enumerate(cols):
-        d.rectangle([x0 + i * 2 * cw, y0 + 48, x0 + (i + 1) * 2 * cw, y0 + 96], fill="#065324", outline="black", width=2)
-        d.text((x0 + (2 * i + 1) * cw, y0 + 72), h, fill="white", font=fh, anchor="mm")
-    y0 += 96
+        d.rectangle([x0 + i * 2 * cw, y0 + 44, x0 + (i + 1) * 2 * cw, y0 + 84], fill="#065324", outline="#333333", width=1)
+        d.text((x0 + (2 * i + 1) * cw, y0 + 64), h, fill="white", font=fh, anchor="mm")
+    y0 += 84
     rec = rows[-n_rows:]
     for r in range(n_rows):
         vals = rec[r][1:] if r < len(rec) else []
         digs = [ch for idx in idxs for ch in ((list(vals[idx]) + ["", ""])[:2] if idx < len(vals) else ["", ""])]
         for c in range(len(digs)):
-            d.rectangle([x0 + c * cw, y0, x0 + (c + 1) * cw, y0 + rh], fill="white", outline="black", width=2)
+            d.rectangle([x0 + c * cw, y0, x0 + (c + 1) * cw, y0 + rh], fill="white", outline="#333333", width=1)
             if digs[c]:
                 d.text((x0 + c * cw + cw // 2, y0 + rh // 2), digs[c], fill="black", font=fn, anchor="mm")
         y0 += rh
@@ -186,34 +187,40 @@ def create_small_pair(cols, idxs, rows):
 
 def create_all_6_times(rows):
     n_rows = max(17, len(rows))
-    cw, rh = 75, 58
+    cw, rh = 52, 48
     tw = 4 * cw
-    W, H = tw + 160, n_rows * rh + 130
+    total_sub_rows = n_rows + 1
+    W, H = 620, total_sub_rows * rh + 130
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
-    ft, fh, fn = load_font(26), load_font(20), load_font(30)
+    ft, fh, fn = load_font(22), load_font(17), load_font(24)
     x0, y0 = 20, 20
-    d.rectangle([x0, y0, x0 + tw, y0 + 48], fill="white", outline="black", width=2)
-    d.text((x0 + tw // 2, y0 + 24), "UAE 2D", fill="#065324", font=ft, anchor="mm")
-    d.rectangle([x0, y0 + 48, x0 + tw, y0 + 96], fill="#065324", outline="black", width=2)
-    d.text((x0 + tw // 2, y0 + 72), "6 TIME", fill="white", font=fh, anchor="mm")
-    y0 += 96
+    d.rectangle([x0, y0, x0 + tw, y0 + 44], fill="white", outline="#333333", width=1)
+    d.text((x0 + tw // 2, y0 + 22), "UAE 2D", fill="#065324", font=ft, anchor="mm")
+    d.rectangle([x0, y0 + 44, x0 + tw, y0 + 84], fill="#065324", outline="#333333", width=1)
+    d.text((x0 + tw // 2, y0 + 64), "6 TIME", fill="white", font=fh, anchor="mm")
+    y0 += 84
     rec = rows[-n_rows:]
+    all_pairs = []
     for r in range(n_rows):
         vals = rec[r][1:] if r < len(rec) else []
-        pairs = [
-            (vals[0] if len(vals) > 0 else "", vals[1] if len(vals) > 1 else ""),
-            (vals[2] if len(vals) > 2 else "", vals[3] if len(vals) > 3 else ""),
-            (vals[4] if len(vals) > 4 else "", vals[5] if len(vals) > 5 else ""),
-        ]
-        for a, b in pairs:
-            digs = list((a + "  ")[:2]) + list((b + "  ")[:2])
-            for c in range(4):
-                d.rectangle([x0 + c * cw, y0, x0 + (c + 1) * cw, y0 + rh], fill="white", outline="black", width=2)
-                if digs[c].strip():
-                    d.text((x0 + c * cw + cw // 2, y0 + rh // 2), digs[c], fill="black", font=fn, anchor="mm")
-            y0 += rh
+        all_pairs.append((vals[0] if len(vals) > 0 else "", vals[1] if len(vals) > 1 else ""))
+        all_pairs.append((vals[2] if len(vals) > 2 else "", vals[3] if len(vals) > 3 else ""))
+        all_pairs.append((vals[4] if len(vals) > 4 else "", vals[5] if len(vals) > 5 else ""))
+    while len(all_pairs) < total_sub_rows:
+        all_pairs.append(("", ""))
+    for idx in range(total_sub_rows):
+        a, b = all_pairs[idx] if idx < len(all_pairs) else ("", "")
+        digs = list((a + "  ")[:2]) + list((b + "  ")[:2])
+        for c in range(4):
+            d.rectangle([x0 + c * cw, y0, x0 + (c + 1) * cw, y0 + rh], fill="white", outline="#333333", width=1)
+            if digs[c].strip():
+                d.text((x0 + c * cw + cw // 2, y0 + rh // 2), digs[c], fill="black", font=fn, anchor="mm")
+        y0 += rh
+        if (idx + 1) % 3 == 0 and idx < total_sub_rows - 1:
+            y0 += 12
     return to_buf(img)
+
 
 def create_wide_6(rows):
     n_rows = max(17, len(rows))
