@@ -159,7 +159,6 @@ def create_img_1_calendar(rows):
     img.paste(rot, (width // 2 - rot.width // 2, height // 2 - rot.height // 2), rot)
     return to_buf(img)
 def create_small_pair(cols, idxs, rows):
-def create_small_pair(cols, idxs, rows):
     n_rows = max(17, len(rows))
     cw, rh = 52, 48
     tw = len(cols) * 2 * cw
